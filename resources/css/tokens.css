@@ -22,11 +22,11 @@
   --color-green: #25B993;
   --color-orange: #F5A443;
   --color-red: #E76B82;
-  --shadow-xs: 3px 3px 6px #D2D6E7, -3px -3px 6px #FFFFFF;
-  --shadow-sm: 5px 5px 10px #D1D5E7, -5px -5px 10px #FFFFFF;
-  --shadow-md: 8px 8px 16px #CDD2E5, -8px -8px 16px #FFFFFF;
-  --shadow-lg: 12px 12px 24px #CBD0E3, -12px -12px 24px #FFFFFF;
-  --shadow-inset: inset 4px 4px 8px #D1D5E7, inset -4px -4px 8px #FFFFFF;
+  --shadow-xs: 0 0 6px 1px #D2D6E7;
+  --shadow-sm: 0 0 10px 1px #D1D5E7;
+  --shadow-md: 0 0 16px 2px #CDD2E5;
+  --shadow-lg: 0 0 24px 3px #CBD0E3;
+  --shadow-inset: inset 0 0 8px 1px #D1D5E7;
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 20px;

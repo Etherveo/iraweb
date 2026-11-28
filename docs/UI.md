@@ -132,12 +132,12 @@ Simpan di `resources/css/tokens.css` dan petakan ke tema Tailwind. Komponen tida
   --color-orange: #F5A443;
   --color-red: #E76B82;
 
-  /* Shadows */
-  --shadow-xs: 3px 3px 6px #D2D6E7, -3px -3px 6px #FFFFFF;
-  --shadow-sm: 5px 5px 10px #D1D5E7, -5px -5px 10px #FFFFFF;
-  --shadow-md: 8px 8px 16px #CDD2E5, -8px -8px 16px #FFFFFF;
-  --shadow-lg: 12px 12px 24px #CBD0E3, -12px -12px 24px #FFFFFF;
-  --shadow-inset: inset 4px 4px 8px #D1D5E7, inset -4px -4px 8px #FFFFFF;
+  /* Shadows (simetris di semua sisi, tanpa arah cahaya) */
+  --shadow-xs: 0 0 6px 1px #D2D6E7;
+  --shadow-sm: 0 0 10px 1px #D1D5E7;
+  --shadow-md: 0 0 16px 2px #CDD2E5;
+  --shadow-lg: 0 0 24px 3px #CBD0E3;
+  --shadow-inset: inset 0 0 8px 1px #D1D5E7;
 
   /* Radius */
   --radius-sm: 10px;
@@ -201,21 +201,21 @@ Basis kelipatan 4px: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64px. Padding kartu 20–
 
 ### 4.3 Sistem bayangan neumorphism
 
-Bayangan ganda lembut (gelap ke arah bawah-kanan, terang ke arah atas-kiri) adalah ciri utama gaya ini:
+Bayangan gelap lembut yang simetris penuh di semua sisi (tanpa offset arah, tanpa sisi terang `#FFFFFF`) adalah ciri gaya ini — kiri dan atas terlihat sama persis dengan kanan dan bawah:
 
 | Token | Nilai CSS | Penggunaan |
 | --- | --- | --- |
-| Shadow XS | `3px 3px 6px #D2D6E7, -3px -3px 6px #FFFFFF` | Elemen kecil |
-| Shadow SM | `5px 5px 10px #D1D5E7, -5px -5px 10px #FFFFFF` | Tombol |
-| Shadow MD | `8px 8px 16px #CDD2E5, -8px -8px 16px #FFFFFF` | Kartu |
-| Shadow LG | `12px 12px 24px #CBD0E3, -12px -12px 24px #FFFFFF` | Panel besar |
-| Shadow Inset | `inset 4px 4px 8px #D1D5E7, inset -4px -4px 8px #FFFFFF` | Input, search bar, area formulir, kontrol terpilih, trek progres |
+| Shadow XS | `0 0 6px 1px #D2D6E7` | Elemen kecil |
+| Shadow SM | `0 0 10px 1px #D1D5E7` | Tombol |
+| Shadow MD | `0 0 16px 2px #CDD2E5` | Kartu |
+| Shadow LG | `0 0 24px 3px #CBD0E3` | Panel besar |
+| Shadow Inset | `inset 0 0 8px 1px #D1D5E7` | Input, search bar, area formulir, kontrol terpilih, trek progres |
 
 Keadaan tombol:
 
-- Default: Shadow SM.
-- Hover: bayangan mengecil sedikit (`3px 3px 7px #D1D5E7, -3px -3px 7px #FFFFFF`), tombol sedikit terangkat.
-- Active/Pressed: inset (`inset 3px 3px 6px #D1D5E7, inset -3px -3px 6px #FFFFFF`), plus skala 0.97 (lihat §8).
+- Default: Shadow SM (`0 0 10px 1px #D1D5E7`).
+- Hover: bayangan mengecil sedikit (`var(--shadow-xs)`: `0 0 6px 1px #D2D6E7`), tombol sedikit terangkat.
+- Active/Pressed: inset gelap simetris (`var(--shadow-inset)`: `inset 0 0 8px 1px #D1D5E7` untuk tombol permukaan, atau `inset 0 0 8px 1px #4938D4` untuk tombol utama), plus skala 0.97 (lihat §8).
 
 Bayangan **tidak boleh** menjadi satu-satunya penanda interaksi, selected, atau status. Selalu ada juga perubahan warna, ikon, label, atau outline fokus yang terlihat.
 
