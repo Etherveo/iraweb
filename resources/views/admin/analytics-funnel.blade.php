@@ -136,6 +136,7 @@ sama dengan FR-01/FR-02, jadi konsisten dengan dashboard dan tren. --}}
             @endif
         </div>
 
+        {{-- NONAKTIF 2026-11-28 (masukan dosen): Funnel fokus perilaku pelanggan, bukan per produk.
         <div class="card admin-panel">
             <div class="analytics-card-head">
                 <div>
@@ -185,6 +186,7 @@ sama dengan FR-01/FR-02, jadi konsisten dengan dashboard dan tren. --}}
                 <p class="analytics-note">Tidak ada aktivitas funnel pada periode ini.</p>
             @endif
         </div>
+        --}}
 
         @if (! empty($funnel['warnings']))
             <div class="card admin-panel analytics-warnings">
