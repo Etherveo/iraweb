@@ -273,9 +273,19 @@ Langkah-langkahnya (sama dengan diagram di atas, ditulis kata-kata):
 24. Pembeli yang sudah berhasil membayar bisa membuka struk simulasi
     (`/pembayaran/{payment}/struk`).
 25. Saat pembeli mengambil barang di toko, admin menandai pesanan
-    `selesai` — saat itulah `picked_up_at` terisi (lihat §2.2 langkah 5).
+    `selesai` — saat itulah `picked_up_at` terisi (lihat §2.2.3).
 
 ### 2.2 Kelola Toko (Admin Toko)
+
+Alur Kelola Toko digambarkan dalam enam diagram: satu diagram ringkas yang
+memetakan kelima area kelola, dan lima diagram rinci yang memerinci tiap area
+sebagaimana alur web sebenarnya. Diagram ringkas adalah peta sekaligus dasar
+pengujian whitebox BAB IV (§4.2.3 laporan): simpul-simpulnya dipetakan ke
+flow graph (Gambar 4.2 laporan), sedangkan tiap simpul area dirinci pada
+diagramnya masing-masing (§2.2.1–§2.2.5). Pada kelima diagram rinci terdapat
+total 4 decision (belah ketupat): Kelola Kategori 2, Kelola Produk 1, Kelola
+Pesanan 1, Kelola Pembayaran dan Kelola Akun Pembeli masing-masing 0. Diagram
+ringkas sendiri memiliki 2 decision (Pilih yang dikelola? dan Ubah status?).
 
 ```mermaid
 flowchart TD
@@ -307,45 +317,153 @@ flowchart TD
     PILIH -- Akun pembeli --> AKUN --> END
 ```
 
+Dua hal yang berlaku untuk seluruh area kelola:
+
+- **Titik siap:** toko dinyatakan siap menerima pembeli hanya bila minimal
+  ada satu kategori aktif dan satu produk aktif dengan stok tersedia.
+- Admin **tidak** mengubah status pembayaran secara manual dari layar mana
+  pun. Status pembayaran hanya berubah lewat pembayaran, kedaluwarsa, atau
+  pembatalan yang sah.
+
+#### 2.2.1 Kelola Kategori
+
+```mermaid
+flowchart TD
+    START([Mulai])
+    BUKA["Buka daftar kategori (/admin/kategori)"]
+    AKSI{"Pilih aksi?"}
+    TAMBAH["Isi nama + status aktif, lalu simpan"]
+    UBAH["Pilih kategori, ubah nama / status, lalu simpan"]
+    HAPUS["Pilih kategori yang akan dihapus"]
+    KONFIRM{"Hapus kategori?"}
+    HAPUSYA["Hapus kategori"]
+    END([Selesai])
+
+    START --> BUKA --> AKSI
+    AKSI -- Tambah --> TAMBAH --> END
+    AKSI -- Ubah --> UBAH --> END
+    AKSI -- Hapus --> HAPUS --> KONFIRM
+    KONFIRM -- Ya --> HAPUSYA --> END
+    KONFIRM -- Tidak --> END
+```
+
 Langkah-langkahnya:
 
 1. Admin membuka daftar kategori (`/admin/kategori`).
 2. Admin menambah kategori baru: isi nama, tentukan aktif atau tidak, lalu
    simpan.
-3. Admin mengubah kategori: ubah nama atau statusnya, lalu simpan.
-4. Admin menghapus kategori: sistem meminta konfirmasi dulu, baru menghapus.
+3. Admin mengubah kategori: pilih kategori, ubah nama atau statusnya, lalu
+   simpan.
+4. Admin menghapus kategori: pilih kategori, sistem meminta konfirmasi dulu;
+   bila admin menjawab Ya, kategori dihapus; bila Tidak, penghapusan batal.
 5. Kategori yang nonaktif tidak muncul sebagai pilihan saat admin membuat
    produk, dan produk di kategori itu tidak muncul di katalog pembeli.
-6. Admin membuka daftar produk (`/admin/produk`).
-7. Admin menambah produk: isi nama, pilih kategori, isi harga, isi stok
+
+#### 2.2.2 Kelola Produk
+
+```mermaid
+flowchart TD
+    START([Mulai])
+    BUKA["Buka daftar produk (/admin/produk)"]
+    AKSI{"Pilih aksi?"}
+    TAMBAH["Isi nama, kategori, harga, stok awal, deskripsi, aktif, lalu simpan"]
+    UBAH["Pilih produk, ubah isian, lalu simpan"]
+    STOK["Pilih produk, isi formulir stok (tambah / kurangi), lalu simpan"]
+    NONAKTIF["Pilih produk, nonaktifkan"]
+    END([Selesai])
+
+    START --> BUKA --> AKSI
+    AKSI -- Tambah --> TAMBAH --> END
+    AKSI -- Ubah --> UBAH --> END
+    AKSI -- Atur stok --> STOK --> END
+    AKSI -- Nonaktifkan --> NONAKTIF --> END
+```
+
+Langkah-langkahnya:
+
+1. Admin membuka daftar produk (`/admin/produk`).
+2. Admin menambah produk: isi nama, pilih kategori, isi harga, isi stok
    awal, isi deskripsi singkat, tentukan aktif atau tidak, lalu simpan.
-8. Admin mengubah produk: ubah isian yang sama, lalu simpan.
-9. Admin mengatur stok: tambah atau kurangi stok lewat formulir stok
-   (`/admin/produk/{produk}/stok`); setiap perubahan tercatat di riwayat stok.
-10. Admin menonaktifkan produk: produk langsung hilang dari katalog pembeli,
-    tetapi riwayat pesanannya tetap ada.
-11. **Titik siap:** toko dinyatakan siap menerima pembeli hanya bila minimal
-    ada satu kategori aktif dan satu produk aktif dengan stok tersedia.
-12. Admin membuka daftar pesanan (`/admin/pesanan`) dengan filter status dan
-    tanggal.
-13. Admin membuka detail satu pesanan: daftar produk, total, linimasa status,
-    dan detail pembayaran beserta jejaknya (hanya-baca).
-14. Admin mengubah status pesanan lewat tombol yang diberi label sesuai
-    maknanya: "Tandai Siap Diambil" (menjadi `diproses`) dan
-    "Tandai Sudah Diambil" (menjadi `selesai`).
-15. Saat status menjadi `selesai`, sistem mengisi `picked_up_at` dengan waktu
-    saat itu — inilah catatan bahwa barang sudah diambil pembeli (dan sudah
-    dibayar, untuk alur toko yang sebenarnya).
-16. Admin **tidak** mengubah status pembayaran secara manual dari layar ini.
-    Status pembayaran hanya berubah lewat aksi simulasi pembeli, kedaluwarsa,
-    atau pembatalan yang sah.
-17. Admin membuka daftar pembayaran (`/admin/pembayaran`) dengan filter
-    metode dan status, lalu membuka detail satu pembayaran beserta jejak
-    HTTP-nya (hanya-baca). Panel teknis HTTP hanya terbuka lewat ketukan 5x
-    pada teks "Status pesanan" di bagian Ringkasan Pembayaran — bukan tombol
-    yang terlihat langsung.
-18. Admin membuka daftar akun pembeli (`/admin/akun-pembeli`) dan dapat
-    menonaktifkan akun bila perlu.
+3. Admin mengubah produk: pilih produk, ubah isian yang sama, lalu simpan.
+4. Admin mengatur stok: pilih produk, tambah atau kurangi stok lewat formulir
+   stok (`/admin/produk/{produk}/stok`); setiap perubahan tercatat di riwayat
+   stok.
+5. Admin menonaktifkan produk: pilih produk, nonaktifkan; produk langsung
+   hilang dari katalog pembeli, tetapi riwayat pesanannya tetap ada.
+
+#### 2.2.3 Kelola Pesanan
+
+```mermaid
+flowchart TD
+    START([Mulai])
+    BUKA["Buka daftar pesanan (/admin/pesanan, filter status dan tanggal)"]
+    DETAIL["Buka detail pesanan: produk, total, linimasa status, pembayaran + jejak (hanya-baca)"]
+    UBAH{"Ubah status?"}
+    SIAP["Tandai Siap Diambil (menjadi diproses)"]
+    SELESAI["Tandai Sudah Diambil (menjadi selesai, picked_up_at terisi)"]
+    END([Selesai])
+
+    START --> BUKA --> DETAIL --> UBAH
+    UBAH -- Siap Diambil --> SIAP --> END
+    UBAH -- Sudah Diambil --> SELESAI --> END
+    UBAH -- Tidak --> END
+```
+
+Langkah-langkahnya:
+
+1. Admin membuka daftar pesanan (`/admin/pesanan`) dengan filter status dan
+   tanggal.
+2. Admin membuka detail satu pesanan: daftar produk, total, linimasa status,
+   dan detail pembayaran beserta jejaknya (hanya-baca).
+3. Admin mengubah status pesanan lewat tombol yang diberi label sesuai
+   maknanya: "Tandai Siap Diambil" (menjadi `diproses`) dan
+   "Tandai Sudah Diambil" (menjadi `selesai`).
+4. Saat status menjadi `selesai`, sistem mengisi `picked_up_at` dengan waktu
+   saat itu — inilah catatan bahwa barang sudah diambil pembeli (dan sudah
+   dibayar, untuk alur toko yang sebenarnya).
+5. Admin **tidak** mengubah status pembayaran secara manual dari layar ini.
+
+#### 2.2.4 Kelola Pembayaran
+
+```mermaid
+flowchart TD
+    START([Mulai])
+    BUKA["Buka daftar pembayaran (/admin/pembayaran, filter metode dan status)"]
+    DETAIL["Buka detail pembayaran beserta jejak HTTP-nya (hanya-baca)"]
+    KETUK["Ketuk 5x teks Status pesanan (panel teknis HTTP terbuka)"]
+    END([Selesai])
+
+    START --> BUKA --> DETAIL --> KETUK --> END
+```
+
+Langkah-langkahnya:
+
+1. Admin membuka daftar pembayaran (`/admin/pembayaran`) dengan filter
+   metode dan status.
+2. Admin membuka detail satu pembayaran beserta jejak HTTP-nya (hanya-baca).
+3. Panel teknis HTTP hanya terbuka lewat ketukan 5x pada teks "Status
+   pesanan" di bagian Ringkasan Pembayaran — bukan tombol yang terlihat
+   langsung.
+4. Admin tidak mengubah status pembayaran secara manual dari layar ini.
+
+#### 2.2.5 Kelola Akun Pembeli
+
+```mermaid
+flowchart TD
+    START([Mulai])
+    BUKA["Buka daftar akun pembeli (/admin/akun-pembeli)"]
+    PILIH["Pilih akun pembeli"]
+    UBAH["Ubah status akun (aktifkan / nonaktifkan)"]
+    END([Selesai])
+
+    START --> BUKA --> PILIH --> UBAH --> END
+```
+
+Langkah-langkahnya:
+
+1. Admin membuka daftar akun pembeli (`/admin/akun-pembeli`).
+2. Admin memilih satu akun pembeli.
+3. Admin mengaktifkan atau menonaktifkan akun tersebut bila perlu.
 
 ### 2.3 Hasilkan Analitik (Admin Toko)
 
@@ -1085,7 +1203,7 @@ stateDiagram-v2
 | Dibatalkan | Dibatalkan | Tidak ada `purchase` |
 
 Admin lalu dapat mengubah `diproses` menjadi `selesai` — dan saat itulah
-`picked_up_at` terisi (lihat §2.2 langkah 15). Pesanan yang sudah dibayar
+`picked_up_at` terisi (lihat §2.2.3). Pesanan yang sudah dibayar
 **tidak bisa dibatalkan** — tidak ada panah dari `dibayar`/`diproses`/
 `selesai` ke `dibatalkan`.
 
